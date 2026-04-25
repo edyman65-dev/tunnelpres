@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGalp — Warp</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#1A0500;cursor:none}
+#cv{position:fixed;inset:0;z-index:0}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:12px;height:12px;border-radius:50%;background:#FF6B00;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s;mix-blend-mode:screen}
+#cursor-ring{position:fixed;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,107,0,.5);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease}
+body:has(button:hover) #cursor{width:20px;height:20px}
+
+/* ── UI LAYER ── */
+#ui{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:'Inter',sans-serif}
+
+/* ── WARP OVERLAY ── */
+#warp-overlay{
+  position:fixed;inset:0;z-index:15;
+  background:radial-gradient(ellipse at 50% 50%, #FF9500 0%, #FF4400 30%, #1A0500 70%);
+  opacity:0;pointer-events:none;
+  transition:opacity .08s;
+}
+
+/* ── LOGO ── */
+#logo{
+  position:absolute;top:24px;left:40px;
+  display:flex;align-items:center;gap:12px;
+  pointer-events:all;cursor:none;
+}
+#logo svg{width:42px;height:42px;filter:drop-shadow(0 0 12px rgba(255,107,0,.6))}
+#logo-text{line-height:1}
+#logo-galp{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:#FF6B00}
+#logo-sub{font-size:9px;letter-spacing:3px;color:rgba(255,160,60,.45);text-transform:uppercase}
+
+/* ── SLIDE COUNTER ── */
+#slide-counter{
+  position:absolute;top:32px;right:40px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:14px;letter-spacing:3px;color:rgba(255,120,30,.4);
+}
+
+/* ── SLIDE CONTENT ── */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+}
+.slide.active{opacity:1;pointer-events:all}
+
+.eyebrow{
+  position:absolute;top:96px;left:52px;
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:rgba(255,140,40,.55);font-weight:600;
+}
+.headline{
+  position:absolute;left:52px;
+  font-family:'Bebas Neue',sans-serif;
+  color:#fff;line-height:.9;
+  text-shadow:0 0 80px rgba(255,107,0,.35);
+}
+.sub{
+  position:absolute;left:54px;
+  font-size:13px;line-height:1.8;
+  color:rgba(255,180,100,.55);max-width:420px;
+}
+
+/* ── STAT CARDS ── */
+.stat-row{position:absolute;display:flex;gap:20px}
+.scard{
+  padding:20px 26px;text-align:center;
+  background:rgba(255,107,0,.07);
+  border:1px solid rgba(255,107,0,.2);
+  border-radius:16px;cursor:none;
+  transition:all .3s;
+}
+.scard:hover{background:rgba(255,107,0,.15);border-color:rgba(255,107,0,.5);transform:translateY(-5px);box-shadow:0 0 30px rgba(255,107,0,.2)}
+.snum{font-family:'Bebas Neue',sans-serif;color:#FF6B00;line-height:1;text-shadow:0 0 30px rgba(255,107,0,.5)}
+.slbl{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,180,80,.4);margin-top:5px;font-weight:500}
+
+/* ── THEME CARDS ── */
+.theme-grid{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.tcard{
+  background:rgba(255,107,0,.06);border:1px solid rgba(255,107,0,.15);
+  border-radius:13px;padding:16px 18px;
+  transition:all .3s;cursor:none;
+}
+.tcard:hover{background:rgba(255,107,0,.13);border-color:rgba(255,107,0,.4);transform:translateX(5px);box-shadow:0 0 20px rgba(255,107,0,.12)}
+.tn{font-size:9px;letter-spacing:3px;color:#FF6B00;font-weight:700;margin-bottom:4px}
+.tt{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px}
+.td{font-size:10px;color:rgba(255,180,80,.4);line-height:1.5}
+
+/* ── PHASE ROWS ── */
+.phase-list{position:absolute;display:flex;flex-direction:column;gap:8px}
+.prow{
+  display:flex;align-items:center;gap:13px;
+  background:rgba(255,107,0,.05);border:1px solid rgba(255,107,0,.1);
+  border-radius:11px;padding:12px 16px;
+  transition:all .3s;cursor:none;
+}
+.prow:hover{background:rgba(255,107,0,.12);border-color:rgba(255,107,0,.4);transform:translateX(6px);box-shadow:0 0 18px rgba(255,107,0,.1)}
+.pdot{width:28px;height:28px;border-radius:50%;background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.5);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#FF6B00;flex-shrink:0}
+.pname{font-size:13px;font-weight:600;color:#fff}
+.psub{font-size:10px;color:rgba(255,180,80,.4);margin-top:1px}
+
+/* ── META GRID ── */
+.meta-grid{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mcard{background:rgba(255,107,0,.07);border:1px solid rgba(255,107,0,.18);border-radius:16px;padding:24px 28px;text-align:center;transition:all .3s;cursor:none}
+.mcard:hover{background:rgba(255,107,0,.15);border-color:rgba(255,107,0,.5);transform:translateY(-5px);box-shadow:0 0 30px rgba(255,107,0,.2)}
+
+/* ── RESULT CARDS ── */
+.rlist{position:absolute;display:flex;flex-direction:column;gap:11px}
+.rcard{display:flex;align-items:flex-start;gap:13px;background:rgba(255,107,0,.05);border:1px solid rgba(255,107,0,.1);border-radius:13px;padding:15px 18px;transition:all .3s;cursor:none}
+.rcard:hover{background:rgba(255,107,0,.12);border-color:rgba(255,107,0,.4);transform:translateX(5px)}
+.rico{width:40px;height:40px;border-radius:10px;background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.25);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.rt{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px}
+.rd{font-size:11px;color:rgba(255,180,80,.45);line-height:1.5}
+
+/* ── BUDGET ── */
+.bwrap{position:absolute;width:300px}
+.beur{font-family:'Bebas Neue',sans-serif;font-size:64px;color:#FF6B00;line-height:1;text-shadow:0 0 40px rgba(255,107,0,.4)}
+.bmzn{font-size:11px;color:rgba(255,180,80,.3);margin-top:2px;letter-spacing:1px}
+.brow{margin-bottom:10px}
+.brh{display:flex;justify-content:space-between;margin-bottom:4px}
+.brn{font-size:11px;color:rgba(255,200,120,.55);font-weight:500}
+.brv{font-size:11px;font-weight:700;color:#FF6B00}
+.brtrack{height:4px;background:rgba(255,107,0,.08);border-radius:2px;overflow:hidden}
+.brfill{height:100%;background:linear-gradient(90deg,#FF4400,#FFAA00);border-radius:2px;width:0;transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+
+/* ── NAV WARP BUTTON ── */
+.warp-btn{
+  position:absolute;
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,107,0,.1);
+  border:1px solid rgba(255,107,0,.35);
+  border-radius:50px;padding:11px 22px;
+  cursor:none;pointer-events:all;
+  transition:all .3s;
+  color:#FF6B00;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  overflow:hidden;
+}
+.warp-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,107,0,.15),transparent);
+  transform:translateX(-100%);transition:transform .4s;
+}
+.warp-btn:hover{background:rgba(255,107,0,.2);border-color:#FF6B00;box-shadow:0 0 30px rgba(255,107,0,.3);transform:scale(1.04)}
+.warp-btn:hover::before{transform:translateX(100%)}
+.warp-arrow{font-size:16px;transition:transform .3s}
+.warp-btn:hover .warp-arrow{transform:translateX(4px)}
+
+/* ── MINI NAV ── */
+#nav{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;
+  background:rgba(20,5,0,.85);border:1px solid rgba(255,107,0,.18);
+  border-radius:50px;padding:9px 18px;pointer-events:all;backdrop-filter:blur(20px);
+}
+.ndot{width:7px;height:7px;border-radius:50%;background:rgba(255,107,0,.2);cursor:none;transition:all .3s;pointer-events:all}
+.ndot.on{background:#FF6B00;transform:scale(1.5);box-shadow:0 0 8px #FF6B00}
+.nbtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,107,0,.2);background:transparent;color:#FF6B00;cursor:none;font-size:13px;transition:all .25s;display:flex;align-items:center;justify-content:center}
+.nbtn:hover{background:rgba(255,107,0,.15);border-color:#FF6B00;box-shadow:0 0 14px rgba(255,107,0,.3)}
+.nbtn:disabled{opacity:.18;pointer-events:none}
+#nctr{font-size:10px;font-weight:700;color:rgba(255,140,40,.35);min-width:36px;text-align:center;font-family:'Bebas Neue',sans-serif;letter-spacing:2px}
+
+/* ── PROGRESS ── */
+#prog{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,107,0,.08)}
+#pfill{height:100%;background:linear-gradient(90deg,#FF4400,#FF9500);transition:width .5s;box-shadow:0 0 8px #FF6B00}
+
+/* ── WARP HINT ── */
+#warp-hint{
+  position:absolute;bottom:72px;left:50%;transform:translateX(-50%);
+  font-size:9px;letter-spacing:3px;color:rgba(255,140,40,.2);text-transform:uppercase;
+  white-space:nowrap;pointer-events:none;
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="warp-overlay"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<div id="ui">
+
+  <!-- LOGO -->
+  <div id="logo">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#FF6B00"/>
+      <path d="M68 50H52v10h8.5C58 65.5 54.4 68 50 68c-9.9 0-18-8.1-18-18s8.1-18 18-18c4.6 0 8.8 1.8 11.9 4.7l7.1-7.1C64.6 25.4 57.7 22 50 22c-15.5 0-28 12.5-28 28s12.5 28 28 28c15.5 0 28-12.5 28-28z" fill="white"/>
+    </svg>
+    <div id="logo-text">
+      <div id="logo-galp">galp</div>
+      <div id="logo-sub">EduGalp · Moçambique</div>
+    </div>
+  </div>
+  <div id="slide-counter">01 / 07</div>
+
+  <!-- ── S0: COVER ── -->
+  <div class="slide active" id="s0">
+    <div class="eyebrow">GALP · MOÇAMBIQUE · 2025</div>
+    <div class="headline" style="font-size:clamp(80px,12vw,155px);bottom:170px">EDU<br>GALP</div>
+    <div class="sub" style="bottom:100px">Educação para a sustentabilidade<br>nas escolas de Moçambique.</div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(1)">
+      Iniciar Jornada <span class="warp-arrow">⚡</span>
+    </button>
+  </div>
+
+  <!-- ── S1: CONTEXT ── -->
+  <div class="slide" id="s1">
+    <div class="eyebrow">CONTEXTUALIZAÇÃO</div>
+    <div class="headline" style="font-size:clamp(44px,6.5vw,90px);bottom:280px">O FUTURO<br>COMEÇA HOJE</div>
+    <div class="sub" style="bottom:230px">Os jovens são os agentes de mudança de amanhã.</div>
+    <div class="stat-row" style="bottom:110px;left:52px">
+      <div class="scard"><div class="snum" style="font-size:70px" data-target="4">0</div><div class="slbl">Escolas</div></div>
+      <div class="scard"><div class="snum" style="font-size:70px" data-target="480">0</div><div class="slbl">Estudantes</div></div>
+      <div class="scard"><div class="snum" style="font-size:70px" data-target="5">0</div><div class="slbl">Fases</div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(2)">Objetivos <span class="warp-arrow">⚡</span></button>
+  </div>
+
+  <!-- ── S2: TEMAS ── -->
+  <div class="slide" id="s2">
+    <div class="eyebrow">OBJETIVOS</div>
+    <div class="headline" style="font-size:clamp(36px,5.5vw,72px);top:105px">4 TEMAS DE<br>SUSTENTABILIDADE</div>
+    <div class="theme-grid" style="top:232px;left:52px;width:480px">
+      <div class="tcard"><div class="tn">01</div><div class="tt">Gestão de Resíduos</div><div class="td">Reciclagem e reutilização no dia a dia.</div></div>
+      <div class="tcard"><div class="tn">02</div><div class="tt">Carvão vs Gás</div><div class="td">Impacto ambiental do gás natural.</div></div>
+      <div class="tcard"><div class="tn">03</div><div class="tt">Energias Renováveis</div><div class="td">Solar, eólica e fontes limpas.</div></div>
+      <div class="tcard"><div class="tn">04</div><div class="tt">Consumo de Água</div><div class="td">Preservação dos recursos hídricos.</div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(3)">Metodologia <span class="warp-arrow">⚡</span></button>
+  </div>
+
+  <!-- ── S3: FASES ── -->
+  <div class="slide" id="s3">
+    <div class="eyebrow">METODOLOGIA</div>
+    <div class="headline" style="font-size:clamp(36px,5vw,68px);top:105px">JORNADA EM<br>5 FASES</div>
+    <div class="phase-list" style="top:225px;left:52px;width:470px">
+      <div class="prow"><div class="pdot">01</div><div><div class="pname">Desenvolvimento da App</div><div class="psub">App EduGalp interativa para quizzes</div></div></div>
+      <div class="prow"><div class="pdot">02</div><div><div class="pname">Preparação dos Conteúdos</div><div class="psub">Materiais alinhados aos 4 temas</div></div></div>
+      <div class="prow"><div class="pdot">03</div><div><div class="pname">Sessões de Workshops</div><div class="psub">Presencial nas 4 escolas parceiras</div></div></div>
+      <div class="prow"><div class="pdot">04</div><div><div class="pname">Quizzes via App</div><div class="psub">Avaliação dos conhecimentos</div></div></div>
+      <div class="prow"><div class="pdot">05</div><div><div class="pname">Certificados Digitais</div><div class="psub">Para todos os concluintes</div></div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(4)">Ver Metas <span class="warp-arrow">⚡</span></button>
+  </div>
+
+  <!-- ── S4: METAS ── -->
+  <div class="slide" id="s4">
+    <div class="eyebrow">METAS</div>
+    <div class="headline" style="font-size:clamp(36px,5vw,68px);top:105px">ALCANCE DO<br>PROGRAMA</div>
+    <div class="meta-grid" style="top:234px;left:52px;width:500px">
+      <div class="mcard"><div class="snum" style="font-size:78px" data-target="4">0</div><div class="slbl">Escolas</div></div>
+      <div class="mcard"><div class="snum" style="font-size:78px" data-target="472">0</div><div class="slbl">Estudantes</div></div>
+      <div class="mcard"><div class="snum" style="font-size:78px" data-target="2">0</div><div class="slbl">Sessões/Escola</div></div>
+      <div class="mcard"><div class="snum" style="font-size:78px" data-target="109">0</div><div class="slbl">Alunos/Sessão</div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(5)">Resultados <span class="warp-arrow">⚡</span></button>
+  </div>
+
+  <!-- ── S5: RESULTADOS ── -->
+  <div class="slide" id="s5">
+    <div class="eyebrow">RESULTADOS ESPERADOS</div>
+    <div class="headline" style="font-size:clamp(34px,4.5vw,62px);top:105px">O IMPACTO QUE<br>QUEREMOS CRIAR</div>
+    <div class="rlist" style="top:225px;left:52px;width:480px">
+      <div class="rcard"><div class="rico">🎓</div><div><div class="rt">Futuros Colaboradores</div><div class="rd">Jovens com base em sustentabilidade, prontos para integrar a Galp com visão consciente.</div></div></div>
+      <div class="rcard"><div class="rico">🌱</div><div><div class="rt">Comunidade Escolar</div><div class="rd">Maior envolvimento das escolas, criando um efeito multiplicador sustentável.</div></div></div>
+      <div class="rcard"><div class="rico">📈</div><div><div class="rt">Crescimento de Mercado</div><div class="rd">Posicionamento como líder em sustentabilidade juvenil em Moçambique.</div></div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(6)">Orçamento <span class="warp-arrow">⚡</span></button>
+  </div>
+
+  <!-- ── S6: ORÇAMENTO ── -->
+  <div class="slide" id="s6">
+    <div class="eyebrow">ORÇAMENTO ANUAL</div>
+    <div class="headline" style="font-size:clamp(34px,5vw,64px);top:105px">INVESTIMENTO</div>
+    <div class="bwrap" style="top:190px;left:52px">
+      <div style="margin-bottom:18px"><div class="beur">€ 4.200</div><div class="bmzn">336.000 MZN / ano</div></div>
+      <div class="brow"><div class="brh"><span class="brn">☕ Coffee Break</span><span class="brv">€1.550</span></div><div class="brtrack"><div class="brfill" data-w="37"></div></div></div>
+      <div class="brow"><div class="brh"><span class="brn">🖥️ Equipamento</span><span class="brv">€950</span></div><div class="brtrack"><div class="brfill" data-w="23"></div></div></div>
+      <div class="brow"><div class="brh"><span class="brn">📱 Desenvolvimento App</span><span class="brv">€700</span></div><div class="brtrack"><div class="brfill" data-w="17"></div></div></div>
+      <div class="brow"><div class="brh"><span class="brn">🏆 Premiação</span><span class="brv">€500</span></div><div class="brtrack"><div class="brfill" data-w="12"></div></div></div>
+      <div class="brow"><div class="brh"><span class="brn">🚗 Deslocação</span><span class="brv">€250</span></div><div class="brtrack"><div class="brfill" data-w="6"></div></div></div>
+      <div class="brow"><div class="brh"><span class="brn">📣 Marketing</span><span class="brv">€200</span></div><div class="brtrack"><div class="brfill" data-w="5"></div></div></div>
+    </div>
+    <button class="warp-btn" style="bottom:36px;left:52px" onclick="warpTo(0)">Recomeçar ↩</button>
+  </div>
+
+  <!-- NAV DOTS -->
+  <div id="nav">
+    <button class="nbtn" id="pb" onclick="prev()">&#8592;</button>
+    <div id="dw"></div>
+    <span id="nctr">01/07</span>
+    <button class="nbtn" id="nb" onclick="next()">&#8594;</button>
+  </div>
+  <div id="prog"><div id="pfill" style="width:14.28%"></div></div>
+  <div id="warp-hint">CLICK ⚡ PARA WARP</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// CUSTOM CURSOR
+// ══════════════════════════════════════════════════════
+const cur=document.getElementById('cursor'),curR=document.getElementById('cursor-ring');
+let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCursor(){
+  requestAnimationFrame(animCursor);
+  cx+=(mx-cx)*0.18;cy+=(my-cy)*0.18;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  curR.style.left=cx+'px';curR.style.top=cy+'px';
+})();
+document.addEventListener('mousedown',()=>{cur.style.transform='translate(-50%,-50%) scale(1.6)';});
+document.addEventListener('mouseup',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';});
+
+// ══════════════════════════════════════════════════════
+// THREE.JS — WARP TUNNEL + ORANGE UNIVERSE
+// ══════════════════════════════════════════════════════
+const W=innerWidth,H=innerHeight;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true});
+renderer.setSize(W,H);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x0F0300,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,W/H,0.01,500);
+camera.position.set(0,0,0);
+
+// ── LIGHTS ──────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0xFF8833,0.5));
+const sun=new THREE.PointLight(0xFF5500,4,100);sun.position.set(0,0,20);scene.add(sun);
+const rim=new THREE.PointLight(0xFF9500,3,80);rim.position.set(-20,10,-20);scene.add(rim);
+
+// ── ORANGE UNIVERSE BACKGROUND ──────────────────────
+// Distant nebula particles — warm orange/amber
+function mkStars(n,spread,col,sz,dz){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const theta=Math.random()*Math.PI*2;
+    const phi=Math.acos(2*Math.random()-1);
+    const r=spread*(0.5+Math.random()*0.5);
+    pos[i*3]=r*Math.sin(phi)*Math.cos(theta);
+    pos[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
+    pos[i*3+2]=(r*Math.cos(theta)*0.3)+dz;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:col,size:sz,transparent:true,opacity:0.7,depthWrite:false,sizeAttenuation:true}));
+  return pts;
+}
+
+const stars1=mkStars(1800,120,0xFF6B00,0.18,0);scene.add(stars1);
+const stars2=mkStars(1200,100,0xFFAA44,0.12,0);scene.add(stars2);
+const stars3=mkStars(800,80,0xFF3300,0.22,0);scene.add(stars3);
+const stars4=mkStars(600,90,0xFFDD88,0.08,0);scene.add(stars4);
+
+// Nebula dust clouds
+function mkDust(n,spread,col,sz){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    pos[i*3]=(Math.random()-0.5)*spread;
+    pos[i*3+1]=(Math.random()-0.5)*spread*0.4;
+    pos[i*3+2]=(Math.random()-0.5)*spread*0.8-30;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  return new THREE.Points(geo,new THREE.PointsMaterial({color:col,size:sz,transparent:true,opacity:0.15,depthWrite:false,sizeAttenuation:true}));
+}
+scene.add(mkDust(400,160,0xFF4400,1.5));
+scene.add(mkDust(300,140,0xFF8800,2.0));
+scene.add(mkDust(200,120,0xFFAA00,1.2));
+
+// ── WARP TUNNEL (streaks) ────────────────────────────
+// Lines that shoot past camera during warp
+const STREAK_COUNT=1200;
+const streakGeo=new THREE.BufferGeometry();
+const streakPositions=new Float32Array(STREAK_COUNT*6); // 2 points per line
+const streakData=[];
+for(let i=0;i<STREAK_COUNT;i++){
+  const theta=Math.random()*Math.PI*2;
+  const r=0.3+Math.random()*2.5;
+  const z=Math.random()*-200;
+  const x=Math.cos(theta)*r;
+  const y=Math.sin(theta)*r;
+  const len=0.5+Math.random()*3;
+  streakData.push({theta,r,z,x,y,len,speed:80+Math.random()*120,active:false});
+  // Start point
+  streakPositions[i*6]=x;streakPositions[i*6+1]=y;streakPositions[i*6+2]=z;
+  // End point
+  streakPositions[i*6+3]=x;streakPositions[i*6+4]=y;streakPositions[i*6+5]=z-len;
+}
+streakGeo.setAttribute('position',new THREE.BufferAttribute(streakPositions,3));
+const streakMat=new THREE.LineBasicMaterial({color:0xFF8800,transparent:true,opacity:0,vertexColors:false});
+
+// Use LineSegments for performance
+const streaks=new THREE.LineSegments(streakGeo,streakMat);scene.add(streaks);
+
+// Also create a radial tunnel ring set
+const ringGroup=new THREE.Group();scene.add(ringGroup);
+const tunnelRings=[];
+for(let i=0;i<30;i++){
+  const r=new THREE.Mesh(
+    new THREE.TorusGeometry(1.5+Math.random()*1,0.015,8,40),
+    new THREE.MeshBasicMaterial({color:0xFF6B00,transparent:true,opacity:0})
+  );
+  r.position.z=-(i*6+5);
+  ringGroup.add(r);
+  tunnelRings.push(r);
+}
+
+// ── WARP STATE ───────────────────────────────────────
+let warpActive=false;
+let warpProgress=0; // 0..1
+let warpTarget=-1;
+let warpPhase='idle'; // idle | accelerate | hold | decelerate
+let warpT=0;
+
+const overlay=document.getElementById('warp-overlay');
+
+// FOV animation
+const baseFOV=75,warpFOV=120;
+
+function startWarp(targetSlide){
+  if(warpActive)return;
+  warpActive=true;warpTarget=targetSlide;warpT=0;warpPhase='accelerate';
+}
+
+// ── SLIDE MANAGEMENT ─────────────────────────────────
+let current=0,TOTAL=7,busy=false;
+const dw=document.getElementById('dw');
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('div');d.className='ndot'+(i===0?' on':'');
+  d.onclick=()=>warpTo(i);dw.appendChild(d);
+}
+
+let countTimers=[];
+function stopCounters(){countTimers.forEach(clearInterval);countTimers=[];}
+function startCounters(el){
+  el.querySelectorAll('[data-target]').forEach(node=>{
+    const target=+node.getAttribute('data-target');
+    let val=0;const steps=50;const inc=target/steps;
+    const tid=setInterval(()=>{val=Math.min(val+inc,target);node.textContent=Math.round(val);if(val>=target)clearInterval(tid);},1200/steps);
+    countTimers.push(tid);
+  });
+}
+function triggerBars(el){
+  setTimeout(()=>{el.querySelectorAll('.brfill').forEach(b=>b.style.width=b.dataset.w+'%');},300);
+}
+function activateSlide(n){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  const sl=document.getElementById('s'+n);sl.classList.add('active');
+  stopCounters();document.querySelectorAll('.brfill').forEach(b=>b.style.width='0%');
+  startCounters(sl);if(n===6)triggerBars(sl);
+  document.getElementById('slide-counter').textContent=String(n+1).padStart(2,'0')+' / 07';
+  document.getElementById('pfill').style.width=((n+1)/TOTAL*100)+'%';
+  document.getElementById('nctr').textContent=String(n+1).padStart(2,'0')+'/07';
+  document.querySelectorAll('.ndot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  document.getElementById('pb').disabled=n===0;document.getElementById('nb').disabled=n===TOTAL-1;
+}
+function warpTo(n){if(n===current||warpActive)return;warpTarget=n;startWarp(n);}
+function next(){if(current<TOTAL-1)warpTo(current+1);}
+function prev(){if(current>0)warpTo(current-1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')next();
+  if(e.key==='ArrowLeft')prev();
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
+document.addEventListener('touchend',e=>{const dx=tx-e.changedTouches[0].clientX;if(Math.abs(dx)>55){dx>0?next():prev();}});
+
+activateSlide(0);
+
+// ══════════════════════════════════════════════════════
+// MAIN RENDER LOOP
+// ══════════════════════════════════════════════════════
+const clock=new THREE.Clock();
+let t=0;
+
+function easeInExpo(x){return x===0?0:Math.pow(2,10*x-10);}
+function easeOutExpo(x){return x===1?1:1-Math.pow(2,-10*x);}
+function lerp(a,b,f){return a+(b-a)*f;}
+
+function tick(){
+  requestAnimationFrame(tick);
+  const dt=Math.min(clock.getDelta(),0.05);
+  t+=dt;
+
+  // ── UNIVERSE SLOW ROTATION ──────────────────────────
+  stars1.rotation.y=t*0.008;stars1.rotation.x=t*0.003;
+  stars2.rotation.y=-t*0.006;
+  stars3.rotation.y=t*0.005;stars3.rotation.z=t*0.002;
+  stars4.rotation.x=t*0.004;
+
+  // ── RIM LIGHT PULSE ─────────────────────────────────
+  rim.position.x=Math.sin(t*0.2)*40;rim.position.y=Math.cos(t*0.15)*20;
+  rim.intensity=2.5+Math.sin(t*0.8)*0.8;
+
+  // ── IDLE CAMERA DRIFT ───────────────────────────────
+  if(!warpActive){
+    camera.position.x=Math.sin(t*0.15)*0.25;
+    camera.position.y=Math.sin(t*0.12)*0.15;
+    camera.rotation.z=Math.sin(t*0.1)*0.008;
+    camera.fov=lerp(camera.fov,baseFOV,0.06);
+    camera.updateProjectionMatrix();
+    streakMat.opacity=lerp(streakMat.opacity,0,0.08);
+    tunnelRings.forEach(r=>r.material.opacity=lerp(r.material.opacity,0,0.06));
+    overlay.style.opacity=0;
+  }
+
+  // ── WARP ANIMATION ──────────────────────────────────
+  if(warpActive){
+    warpT+=dt;
+    const ACCEL=0.55,HOLD=0.18,DECEL=0.45;
+
+    if(warpPhase==='accelerate'){
+      const p=Math.min(warpT/ACCEL,1);
+      const ep=easeInExpo(p);
+      // FOV blast
+      camera.fov=lerp(baseFOV,warpFOV,ep);
+      camera.updateProjectionMatrix();
+      // Streaks appear and stretch
+      streakMat.opacity=lerp(0,0.85,ep);
+      // Rings appear
+      tunnelRings.forEach((r,i)=>{
+        const delay=i/tunnelRings.length;
+        r.material.opacity=Math.max(0,lerp(0,0.6,ep-delay*0.3));
+        r.scale.setScalar(lerp(1,1.5,ep));
+      });
+      // Overlay warm flash
+      overlay.style.opacity=ep*0.15;
+      // Camera rush forward
+      camera.position.z=lerp(0,-ep*8,1);
+      camera.rotation.z=Math.sin(warpT*15)*0.015*ep;
+      if(p>=1){warpPhase='hold';warpT=0;}
+    }
+
+    if(warpPhase==='hold'){
+      // PEAK WARP — swap slide here
+      camera.fov=warpFOV;camera.updateProjectionMatrix();
+      streakMat.opacity=0.9;
+      overlay.style.opacity=0.22;
+      // Rings race past
+      const speedFactor=180;
+      const stPos=streaks.geometry.attributes.position.array;
+      for(let i=0;i<STREAK_COUNT;i++){
+        const d=streakData[i];
+        d.z+=speedFactor*dt;
+        if(d.z>2){
+          d.z=-200;const theta=Math.random()*Math.PI*2;d.r=0.15+Math.random()*2.2;
+          d.x=Math.cos(theta)*d.r;d.y=Math.sin(theta)*d.r;d.len=2+Math.random()*8;
+        }
+        stPos[i*6]=d.x;stPos[i*6+1]=d.y;stPos[i*6+2]=d.z;
+        stPos[i*6+3]=d.x;stPos[i*6+4]=d.y;stPos[i*6+5]=d.z-d.len;
+      }
+      streaks.geometry.attributes.position.needsUpdate=true;
+
+      tunnelRings.forEach((r,i)=>{
+        r.position.z+=speedFactor*0.5*dt;
+        if(r.position.z>3){r.position.z=-150-Math.random()*30;r.scale.setScalar(1);}
+        const dist=Math.abs(r.position.z);
+        r.material.opacity=Math.max(0,0.7-dist/120);
+        r.scale.setScalar(lerp(0.5,2.5,(1-dist/150)));
+      });
+
+      if(warpT>=HOLD){
+        // SWAP SLIDE at peak
+        current=warpTarget;activateSlide(current);
+        warpPhase='decelerate';warpT=0;
+      }
+    }
+
+    if(warpPhase==='decelerate'){
+      const p=Math.min(warpT/DECEL,1);
+      const ep=easeOutExpo(p);
+      camera.fov=lerp(warpFOV,baseFOV,ep);camera.updateProjectionMatrix();
+      streakMat.opacity=lerp(0.9,0,ep);
+      overlay.style.opacity=lerp(0.2,0,ep);
+      camera.position.z=lerp(-8,0,ep);
+      camera.rotation.z*=0.85;
+      tunnelRings.forEach((r,i)=>{
+        r.material.opacity=lerp(0.6,0,ep);
+      });
+      const stPos=streaks.geometry.attributes.position.array;
+      const decSpeed=lerp(180,0,ep);
+      for(let i=0;i<STREAK_COUNT;i++){
+        const d=streakData[i];
+        d.z+=decSpeed*dt;
+        if(d.z>2)d.z=-200;
+        stPos[i*6]=d.x;stPos[i*6+1]=d.y;stPos[i*6+2]=d.z;
+        stPos[i*6+3]=d.x;stPos[i*6+4]=d.y;stPos[i*6+5]=d.z-d.len;
+      }
+      streaks.geometry.attributes.position.needsUpdate=true;
+      if(p>=1){
+        warpActive=false;warpPhase='idle';warpT=0;
+        camera.position.z=0;camera.rotation.z=0;
+      }
+    }
+  } else {
+    // Idle — slow ambient streak drift
+    const stPos=streaks.geometry.attributes.position.array;
+    for(let i=0;i<STREAK_COUNT;i++){
+      const d=streakData[i];
+      d.z+=0.08*dt;
+      if(d.z>5)d.z=-200;
+      stPos[i*6+2]=d.z;stPos[i*6+5]=d.z-d.len;
+    }
+    streaks.geometry.attributes.position.needsUpdate=true;
+  }
+
+  renderer.render(scene,camera);
+}
+tick();
+
+window.addEventListener('resize',()=>{
+  const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>
